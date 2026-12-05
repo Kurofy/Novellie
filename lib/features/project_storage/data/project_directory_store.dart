@@ -61,7 +61,7 @@ class LocalFsDirectoryStore implements ProjectDirectoryStore {
 
   @override
   Future<PickedDirectory?> pickDirectory({String? dialogTitle}) async {
-    final selected = await FilePicker.platform.getDirectoryPath(
+    final selected = await FilePicker.getDirectoryPath(
       dialogTitle: dialogTitle,
     );
     if (selected == null || selected.trim().isEmpty) return null;
