@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'app_appearance_settings.dart';
+
 enum AppThemeColor {
   ocean(
     id: 'ocean',
@@ -274,6 +276,150 @@ class AppColors extends ThemeExtension<AppColors> {
         );
     }
   }
+
+  /// Resolves WCAG-AA calibrated AppColors from full appearance settings.
+  static AppColors fromAppearance(
+    Brightness brightness,
+    AppAppearanceSettings settings,
+  ) {
+    final isDark = brightness == Brightness.dark;
+    if (settings.presetColor != null &&
+        settings.paletteStyle == PaletteStyle.neutral &&
+        settings.contrastLevel == ContrastLevel.standard) {
+      return isDark
+          ? darkFor(settings.presetColor!)
+          : lightFor(settings.presetColor!);
+    }
+
+    final hsl = HSLColor.fromColor(settings.seedColor);
+    final double satFactor = switch (settings.paletteStyle) {
+      PaletteStyle.neutral => 0.85,
+      PaletteStyle.vibrant => 1.25,
+      PaletteStyle.tonal => 0.95,
+      PaletteStyle.monochrome => 0.0,
+    };
+    final sat = (hsl.saturation * satFactor).clamp(0.0, 0.92);
+    final hue = hsl.hue;
+
+    final Color primary;
+    final Color primaryFill;
+    final Color primaryPressed;
+    final Color primarySoft;
+    final Color progressTrack;
+    final Color onPrimary;
+
+    if (isDark) {
+      final double primaryLightness = switch (settings.contrastLevel) {
+        ContrastLevel.standard => 0.78,
+        ContrastLevel.medium => 0.84,
+        ContrastLevel.high => 0.90,
+      };
+      final double fillLightness = switch (settings.contrastLevel) {
+        ContrastLevel.standard => 0.42,
+        ContrastLevel.medium => 0.36,
+        ContrastLevel.high => 0.30,
+      };
+      primary = HSLColor.fromAHSL(1, hue, sat, primaryLightness).toColor();
+      primaryFill =
+          HSLColor.fromAHSL(1, hue, sat.clamp(0.0, 0.85), fillLightness)
+              .toColor();
+      primaryPressed = HSLColor.fromAHSL(
+        1,
+        hue,
+        sat.clamp(0.0, 0.85),
+        (fillLightness - 0.08).clamp(0.15, 0.8),
+      ).toColor();
+      primarySoft =
+          HSLColor.fromAHSL(1, hue, (sat * 0.55).clamp(0.0, 0.45), 0.19)
+              .toColor();
+      progressTrack =
+          HSLColor.fromAHSL(1, hue, (sat * 0.45).clamp(0.0, 0.40), 0.25)
+              .toColor();
+      onPrimary = Colors.white;
+    } else {
+      final double primaryLightness = switch (settings.contrastLevel) {
+        ContrastLevel.standard => 0.34,
+        ContrastLevel.medium => 0.28,
+        ContrastLevel.high => 0.22,
+      };
+      primary =
+          HSLColor.fromAHSL(1, hue, sat.clamp(0.0, 0.88), primaryLightness)
+              .toColor();
+      primaryFill = primary;
+      primaryPressed = HSLColor.fromAHSL(
+        1,
+        hue,
+        sat.clamp(0.0, 0.88),
+        (primaryLightness - 0.07).clamp(0.12, 0.7),
+      ).toColor();
+      primarySoft =
+          HSLColor.fromAHSL(1, hue, (sat * 0.45).clamp(0.0, 0.42), 0.93)
+              .toColor();
+      progressTrack =
+          HSLColor.fromAHSL(1, hue, (sat * 0.42).clamp(0.0, 0.40), 0.86)
+              .toColor();
+      onPrimary = Colors.white;
+    }
+
+    var resolved = (isDark ? dark : light).copyWith(
+      primary: primary,
+      primaryFill: primaryFill,
+      primaryPressed: primaryPressed,
+      primarySoft: primarySoft,
+      progressTrack: progressTrack,
+      onPrimary: onPrimary,
+    );
+
+    if (settings.paletteStyle == PaletteStyle.tonal) {
+      final tintAlpha = isDark ? 0.07 : 0.05;
+      resolved = resolved.copyWith(
+        canvas: Color.alphaBlend(primary.withValues(alpha: tintAlpha), resolved.canvas),
+        surface: Color.alphaBlend(primary.withValues(alpha: tintAlpha * 0.6), resolved.surface),
+        surfaceSecondary: Color.alphaBlend(
+          primary.withValues(alpha: tintAlpha * 1.2),
+          resolved.surfaceSecondary,
+        ),
+      );
+    } else if (settings.paletteStyle == PaletteStyle.monochrome) {
+      resolved = resolved.copyWith(
+        canvas: isDark ? const Color(0xFF121214) : const Color(0xFFF5F5F7),
+        surface: isDark ? const Color(0xFF1A1A1D) : const Color(0xFFFFFFFF),
+        surfaceSoft: isDark ? const Color(0xFF222226) : const Color(0xFFF8F8FA),
+        surfaceSecondary:
+            isDark ? const Color(0xFF2A2A2F) : const Color(0xFFEEEEF1),
+        surfaceHigh: isDark ? const Color(0xFF34343B) : const Color(0xFFE4E4E9),
+      );
+    }
+
+    if (settings.contrastLevel == ContrastLevel.medium) {
+      resolved = resolved.copyWith(
+        textSecondary:
+            isDark ? const Color(0xFFE5E7EB) : const Color(0xFF374151),
+        outlineVariant:
+            isDark ? const Color(0xFF5D6760) : const Color(0xFF9CA3AF),
+      );
+    } else if (settings.contrastLevel == ContrastLevel.high) {
+      resolved = resolved.copyWith(
+        canvas: isDark ? const Color(0xFF0B0E0C) : const Color(0xFFFFFFFF),
+        surface: isDark ? const Color(0xFF141816) : const Color(0xFFFFFFFF),
+        textPrimary: isDark ? const Color(0xFFFFFFFF) : const Color(0xFF000000),
+        textSecondary:
+            isDark ? const Color(0xFFF3F4F6) : const Color(0xFF1F2937),
+        textMuted: isDark ? const Color(0xFFD1D5DB) : const Color(0xFF374151),
+        outlineVariant:
+            isDark ? const Color(0xFF8B968F) : const Color(0xFF4B5563),
+      );
+    }
+
+    return resolved;
+  }
+
+  List<Color> get previewSwatches => <Color>[
+        primary,
+        primaryFill,
+        primarySoft,
+        surfaceHigh,
+      ];
 
   @override
   AppColors copyWith({

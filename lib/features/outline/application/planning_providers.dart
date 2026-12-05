@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/database/database_provider.dart';
+import '../../project_storage/application/project_storage_providers.dart';
 import '../data/repositories/drift_planning_repository.dart';
 import '../domain/models/planning_models.dart';
 import '../domain/repositories/planning_repository.dart';
@@ -23,8 +24,12 @@ final sceneCardsStreamProvider = StreamProvider.family<List<SceneCardModel>,
 
 class PlanningActionsController {
   final PlanningRepository _repo;
+  final void Function(String novelId)? _onNovelChanged;
 
-  PlanningActionsController(this._repo);
+  PlanningActionsController(
+    this._repo, {
+    void Function(String novelId)? onNovelChanged,
+  }) : _onNovelChanged = onNovelChanged;
 
   Future<TimelineEventModel> createEvent({
     required String novelId,
@@ -33,8 +38,8 @@ class PlanningActionsController {
     String? dateText,
     double? sortKey,
     String? notes,
-  }) {
-    return _repo.createEvent(
+  }) async {
+    final created = await _repo.createEvent(
       novelId: novelId,
       title: title,
       description: description,
@@ -42,6 +47,8 @@ class PlanningActionsController {
       sortKey: sortKey,
       notes: notes,
     );
+    _onNovelChanged?.call(novelId);
+    return created;
   }
 
   Future<TimelineEventModel> updateEvent({
@@ -51,8 +58,8 @@ class PlanningActionsController {
     String? dateText,
     double? sortKey,
     String? notes,
-  }) {
-    return _repo.updateEvent(
+  }) async {
+    final updated = await _repo.updateEvent(
       eventId: eventId,
       title: title,
       description: description,
@@ -60,6 +67,8 @@ class PlanningActionsController {
       sortKey: sortKey,
       notes: notes,
     );
+    _onNovelChanged?.call(updated.novelId);
+    return updated;
   }
 
   Future<void> deleteEvent(String eventId) {
@@ -72,14 +81,16 @@ class PlanningActionsController {
     required String title,
     String? purpose,
     String? dramaticQuestion,
-  }) {
-    return _repo.createScene(
+  }) async {
+    final created = await _repo.createScene(
       novelId: novelId,
       chapterId: chapterId,
       title: title,
       purpose: purpose,
       dramaticQuestion: dramaticQuestion,
     );
+    _onNovelChanged?.call(novelId);
+    return created;
   }
 
   Future<SceneCardModel> updateScene({
@@ -88,14 +99,16 @@ class PlanningActionsController {
     String? purpose,
     String? dramaticQuestion,
     String? status,
-  }) {
-    return _repo.updateScene(
+  }) async {
+    final updated = await _repo.updateScene(
       sceneId: sceneId,
       title: title,
       purpose: purpose,
       dramaticQuestion: dramaticQuestion,
       status: status,
     );
+    _onNovelChanged?.call(updated.novelId);
+    return updated;
   }
 
   Future<void> deleteScene(String sceneId) {
@@ -106,5 +119,10 @@ class PlanningActionsController {
 final planningActionsControllerProvider =
     Provider<PlanningActionsController>((ref) {
   final repo = ref.watch(planningRepositoryProvider);
-  return PlanningActionsController(repo);
+  return PlanningActionsController(
+    repo,
+    onNovelChanged: (novelId) {
+      ref.read(projectStorageProvider.notifier).scheduleAutoSave(novelId);
+    },
+  );
 });

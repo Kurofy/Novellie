@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -5,7 +7,12 @@ import '../../../../core/theme/theme.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/widgets.dart';
 import '../../../ai/presentation/screens/ai_config_dialog.dart';
+import '../../../mcp/application/mcp_providers.dart';
+import '../../../mcp/presentation/screens/mcp_connect_screen.dart';
+import '../../../project_storage/application/project_storage_providers.dart';
+import '../../../project_storage/domain/project_storage_models.dart';
 import '../../application/settings_providers.dart';
+import 'appearance_style_screen.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -19,6 +26,10 @@ class SettingsScreen extends ConsumerWidget {
     final currentFontSize = ref.watch(editorFontSizeProvider);
     final currentFontFamily = ref.watch(editorFontFamilyProvider);
     final currentLanguage = ref.watch(appLanguageProvider);
+    final mcpState = ref.watch(mcpServerProvider);
+    final projectStorage = ref.watch(projectStorageProvider);
+    final appearance = ref.watch(appearanceSettingsProvider);
+    final isIndo = l10n?.localeName == 'id';
 
     return Scaffold(
       appBar: NvAppBar(
@@ -32,6 +43,56 @@ class SettingsScreen extends ConsumerWidget {
         children: [
           // Theme Section
           Text(l10n?.settingsAppearance ?? 'Appearance', style: AppTypography.sectionTitle),
+          const SizedBox(height: AppSpacing.md),
+          NvCard(
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const AppearanceStyleScreen(),
+              ),
+            ),
+            child: Row(
+              children: [
+                Icon(Symbols.aspect_ratio, color: c.primary, size: 28),
+                const SizedBox(width: AppSpacing.lg),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        isIndo ? 'Tampilan & Gaya' : 'Appearance & Style',
+                        style: AppTypography.cardTitle,
+                      ),
+                      Text(
+                        isIndo
+                            ? 'Solid, Blur, Liquid Glass, palet, dan kontras'
+                            : 'Solid, Blur, Liquid Glass, custom colors, and contrast',
+                        style: AppTypography.bodySm,
+                      ),
+                    ],
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.sm + 2,
+                    vertical: AppSpacing.xs + 1,
+                  ),
+                  decoration: BoxDecoration(
+                    color: c.primarySoft,
+                    borderRadius: BorderRadius.circular(AppRadius.pill),
+                  ),
+                  child: Text(
+                    appearance.visualStyle.label(isIndo),
+                    style: AppTypography.labelSm.copyWith(
+                      color: c.primary,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.xs),
+                const Icon(Symbols.chevron_right),
+              ],
+            ),
+          ),
           const SizedBox(height: AppSpacing.md),
           NvCard(
             child: Column(
@@ -88,6 +149,11 @@ class SettingsScreen extends ConsumerWidget {
                   onSelectionChanged: (newSelection) {
                     ref.read(themeModeProvider.notifier).state =
                         newSelection.first;
+                    unawaited(
+                      ref
+                          .read(appearanceSettingsProvider.notifier)
+                          .setThemeMode(newSelection.first),
+                    );
                   },
                 ),
                 const Divider(height: AppSpacing.xl),
@@ -119,6 +185,11 @@ class SettingsScreen extends ConsumerWidget {
                             onTap: () {
                               ref.read(themeColorProvider.notifier).state =
                                   color;
+                              unawaited(
+                                ref
+                                    .read(appearanceSettingsProvider.notifier)
+                                    .setPresetColor(color),
+                              );
                             },
                           ),
                         );
@@ -416,6 +487,150 @@ class SettingsScreen extends ConsumerWidget {
           ),
           const SizedBox(height: AppSpacing.xl),
 
+          // Local Project Storage Section
+          Text(
+            isIndo ? 'Penyimpanan Proyek Lokal' : 'Local Project Storage',
+            style: AppTypography.sectionTitle,
+          ),
+          const SizedBox(height: AppSpacing.md),
+          NvCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  isIndo
+                      ? 'Folder Penyimpanan Utama'
+                      : 'Root Save Directory',
+                  style: AppTypography.cardTitle,
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  isIndo
+                      ? 'Setiap novel disimpan di dalam foldernya sendiri beserta bab, karakter, dunia, dan aset.'
+                      : 'Each novel is saved in its own subfolder with chapters, characters, world lore, and assets.',
+                  style: AppTypography.bodySm,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(AppSpacing.md),
+                  decoration: BoxDecoration(
+                    color: c.surfaceSecondary,
+                    borderRadius: BorderRadius.circular(AppRadius.inset),
+                    border: Border.all(
+                      color: c.outlineVariant.withValues(alpha: 0.4),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Symbols.file_open,
+                        size: 20,
+                        color: projectStorage.hasRootDirectory
+                            ? c.primary
+                            : c.textMuted,
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      Expanded(
+                        child: Text(
+                          projectStorage.hasRootDirectory
+                              ? projectStorage.displayDirectory
+                              : (isIndo
+                                  ? 'Belum ada folder dipilih. Pilih folder (mis. Documents atau Download) untuk mulai menyimpan.'
+                                  : 'No folder selected yet. Choose a directory (such as Documents or Download) to enable folder saves.'),
+                          style: AppTypography.bodySm.copyWith(
+                            color: projectStorage.hasRootDirectory
+                                ? c.textPrimary
+                                : c.textSecondary,
+                          ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final selectBtn = NvButton.tonal(
+                      label: projectStorage.hasRootDirectory
+                          ? (isIndo ? 'Ubah Folder' : 'Change Folder')
+                          : (isIndo ? 'Pilih Folder' : 'Select Folder'),
+                      icon: Symbols.file_open,
+                      onPressed: () => unawaited(
+                        _pickRootSaveDirectory(context, ref, isIndo),
+                      ),
+                    );
+                    if (!projectStorage.hasRootDirectory) {
+                      return SizedBox(width: double.infinity, child: selectBtn);
+                    }
+                    final clearBtn = NvButton.secondary(
+                      label: isIndo ? 'Hapus Pilihan' : 'Clear',
+                      onPressed: () => unawaited(
+                        ref
+                            .read(projectStorageProvider.notifier)
+                            .clearRootDirectory(),
+                      ),
+                    );
+                    if (constraints.maxWidth < 320) {
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          selectBtn,
+                          const SizedBox(height: AppSpacing.sm),
+                          clearBtn,
+                        ],
+                      );
+                    }
+                    return Row(
+                      children: [
+                        Expanded(child: selectBtn),
+                        const SizedBox(width: AppSpacing.sm),
+                        clearBtn,
+                      ],
+                    );
+                  },
+                ),
+                const Divider(height: AppSpacing.xl),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            isIndo
+                                ? 'Simpan Otomatis ke Folder'
+                                : 'Auto-Save to Folder',
+                            style: AppTypography.cardTitle,
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            isIndo
+                                ? 'Simpan perubahan otomatis 2,5 detik setelah pengeditan saat folder utama diatur'
+                                : 'Save changes automatically 2.5 seconds after edits when a root folder is set',
+                            style: AppTypography.bodySm,
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Switch(
+                      value: projectStorage.autoSaveEnabled,
+                      onChanged: (enabled) => unawaited(
+                        ref
+                            .read(projectStorageProvider.notifier)
+                            .setAutoSaveEnabled(enabled),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xl),
+
           // AI Provider Section
           Text(l10n?.aiAssistantByok ?? 'AI Assistant (BYOK)', style: AppTypography.sectionTitle),
           const SizedBox(height: AppSpacing.md),
@@ -445,9 +660,98 @@ class SettingsScreen extends ConsumerWidget {
               ],
             ),
           ),
+          const SizedBox(height: AppSpacing.md),
+          NvCard(
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const McpConnectScreen(),
+              ),
+            ),
+            child: Row(
+              children: [
+                Icon(Symbols.hub, color: c.primary, size: 28),
+                const SizedBox(width: AppSpacing.lg),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        isIndo ? 'Koneksi MCP' : 'MCP Connect',
+                        style: AppTypography.cardTitle,
+                      ),
+                      Text(
+                        isIndo
+                            ? 'Jalankan server MCP lokal untuk menghubungkan agen AI'
+                            : 'Host a local MCP server to connect external AI agents',
+                        style: AppTypography.bodySm,
+                      ),
+                    ],
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.sm + 2,
+                    vertical: AppSpacing.xs + 1,
+                  ),
+                  decoration: BoxDecoration(
+                    color: mcpState.isRunning
+                        ? c.successContainer
+                        : c.surfaceSecondary,
+                    borderRadius: BorderRadius.circular(AppRadius.pill),
+                  ),
+                  child: Text(
+                    mcpState.isRunning
+                        ? (isIndo ? 'Aktif' : 'Running')
+                        : (isIndo ? 'Mati' : 'Off'),
+                    style: AppTypography.labelSm.copyWith(
+                      color: mcpState.isRunning ? c.success : c.textSecondary,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.xs),
+                const Icon(Symbols.chevron_right),
+              ],
+            ),
+          ),
         ],
       ),
     );
+  }
+
+  static Future<void> _pickRootSaveDirectory(
+    BuildContext context,
+    WidgetRef ref,
+    bool isIndo,
+  ) async {
+    try {
+      final picked =
+          await ref.read(projectStorageProvider.notifier).pickRootDirectory(
+                dialogTitle: isIndo
+                    ? 'Pilih Folder Penyimpanan Utama'
+                    : 'Select Root Save Directory',
+              );
+      if (picked != null && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              isIndo
+                  ? 'Folder penyimpanan diatur ke ${picked.displayName}.'
+                  : 'Root save directory set to ${picked.displayName}.',
+            ),
+          ),
+        );
+      }
+    } on ProjectStorageException catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(e.message),
+            backgroundColor: context.colors.error,
+          ),
+        );
+      }
+    }
   }
 
   static String _getLanguageLabel(AppLanguage lang, AppLocalizations? l10n) {

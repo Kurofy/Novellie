@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/database/database_provider.dart';
+import '../../project_storage/application/project_storage_providers.dart';
 import '../data/repositories/drift_world_repository.dart';
 import '../domain/models/world_models.dart';
 import '../domain/repositories/world_repository.dart';
@@ -29,8 +30,12 @@ final worldEntryDetailStreamProvider =
 
 class WorldActionsController {
   final WorldRepository _repo;
+  final void Function(String novelId)? _onNovelChanged;
 
-  WorldActionsController(this._repo);
+  WorldActionsController(
+    this._repo, {
+    void Function(String novelId)? onNovelChanged,
+  }) : _onNovelChanged = onNovelChanged;
 
   Future<WorldEntryModel> createEntry({
     required String novelId,
@@ -39,8 +44,8 @@ class WorldActionsController {
     String? subtitle,
     String? summary,
     bool verifiedCanon = false,
-  }) {
-    return _repo.createEntry(
+  }) async {
+    final created = await _repo.createEntry(
       novelId: novelId,
       categoryId: categoryId,
       name: name,
@@ -48,18 +53,30 @@ class WorldActionsController {
       summary: summary,
       verifiedCanon: verifiedCanon,
     );
+    _onNovelChanged?.call(novelId);
+    return created;
   }
 
-  Future<void> updateEntry(WorldEntryModel entry) {
-    return _repo.updateEntry(entry);
+  Future<void> updateEntry(WorldEntryModel entry) async {
+    await _repo.updateEntry(entry);
+    _onNovelChanged?.call(entry.novelId);
   }
 
-  Future<void> deleteEntry(String entryId) {
-    return _repo.deleteEntry(entryId);
+  Future<void> deleteEntry(String entryId) async {
+    final existing = await _repo.getEntry(entryId);
+    await _repo.deleteEntry(entryId);
+    if (existing != null) {
+      _onNovelChanged?.call(existing.novelId);
+    }
   }
 }
 
 final worldActionsControllerProvider = Provider<WorldActionsController>((ref) {
   final repo = ref.watch(worldRepositoryProvider);
-  return WorldActionsController(repo);
+  return WorldActionsController(
+    repo,
+    onNovelChanged: (novelId) {
+      ref.read(projectStorageProvider.notifier).scheduleAutoSave(novelId);
+    },
+  );
 });

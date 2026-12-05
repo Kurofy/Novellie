@@ -12,15 +12,24 @@ class NovellieApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final themeMode = ref.watch(themeModeProvider);
     final themeColor = ref.watch(themeColorProvider);
+    final appearance = ref.watch(appearanceSettingsProvider);
     final currentLocale = ref.watch(currentLocaleProvider);
+
+    final effectiveAppearance = appearance.copyWith(
+      themeMode: themeMode,
+      presetColor: appearance.isCustomColor ? null : themeColor,
+      seedColor: appearance.isCustomColor
+          ? appearance.seedColor
+          : themeColor.previewColor,
+    );
 
     return MaterialApp.router(
       title: 'Novellie',
       debugShowCheckedModeBanner: false,
       routerConfig: appRouter,
-      theme: buildTheme(Brightness.light, themeColor),
-      darkTheme: buildTheme(Brightness.dark, themeColor),
-      themeMode: themeMode,
+      theme: buildTheme(Brightness.light, themeColor, effectiveAppearance),
+      darkTheme: buildTheme(Brightness.dark, themeColor, effectiveAppearance),
+      themeMode: effectiveAppearance.themeMode,
       locale: currentLocale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,

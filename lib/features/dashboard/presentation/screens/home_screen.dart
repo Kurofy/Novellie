@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -12,6 +14,7 @@ import '../../../novels/application/novel_providers.dart';
 import '../../../novels/domain/models/novel_model.dart';
 import '../../../novels/presentation/screens/edit_novel_dialog.dart';
 import '../../../outline/presentation/screens/create_event_dialog.dart';
+import '../../../project_storage/presentation/project_storage_flows.dart';
 import '../../../search/application/search_providers.dart';
 import '../../../search/domain/models/search_result_item.dart';
 import '../../../world/presentation/screens/create_world_entry_dialog.dart';
@@ -51,6 +54,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       appBar: NvAppBar(
         title: l10n.navHome,
         actions: [
+          IconButton(
+            icon: Icon(Symbols.file_open, size: 22, color: c.textPrimary),
+            onPressed: () => unawaited(runImportProjectFlow(context, ref)),
+            tooltip: l10n.localeName == 'id'
+                ? 'Muat / Impor Novel'
+                : 'Load / Import Novel',
+          ),
           IconButton(
             icon: Icon(Symbols.search, size: 22, color: c.textPrimary),
             onPressed: () {
@@ -403,6 +413,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         context.go(Routes.novels);
                       }
                     },
+                  ),
+                  const Divider(height: 1, indent: 56),
+                  _QuickActionTile(
+                    icon: Symbols.file_open,
+                    label: l10n.localeName == 'id'
+                        ? 'Muat / Impor Novel'
+                        : 'Load / Import Novel',
+                    helperText: l10n.localeName == 'id'
+                        ? 'Buka folder proyek Novellie dari penyimpanan perangkat'
+                        : 'Open an existing Novellie project folder from device storage',
+                    onTap: () => unawaited(runImportProjectFlow(context, ref)),
                   ),
                 ],
               ),

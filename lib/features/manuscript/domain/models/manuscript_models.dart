@@ -45,6 +45,28 @@ class VolumeModel {
     required this.position,
     this.collapsed = false,
   });
+
+  Map<String, dynamic> toJson() {
+    return <String, dynamic>{
+      'id': id,
+      'novelId': novelId,
+      'title': title,
+      'description': description,
+      'position': position,
+      'collapsed': collapsed,
+    };
+  }
+
+  factory VolumeModel.fromJson(Map<String, dynamic> json) {
+    return VolumeModel(
+      id: (json['id'] as String?) ?? '',
+      novelId: (json['novelId'] as String?) ?? '',
+      title: (json['title'] as String?) ?? 'Volume 1',
+      description: json['description'] as String?,
+      position: (json['position'] as num?)?.toInt() ?? 0,
+      collapsed: json['collapsed'] == true,
+    );
+  }
 }
 
 class ArcModel {
@@ -65,6 +87,30 @@ class ArcModel {
     required this.position,
     this.collapsed = false,
   });
+
+  Map<String, dynamic> toJson() {
+    return <String, dynamic>{
+      'id': id,
+      'novelId': novelId,
+      'volumeId': volumeId,
+      'title': title,
+      'description': description,
+      'position': position,
+      'collapsed': collapsed,
+    };
+  }
+
+  factory ArcModel.fromJson(Map<String, dynamic> json) {
+    return ArcModel(
+      id: (json['id'] as String?) ?? '',
+      novelId: (json['novelId'] as String?) ?? '',
+      volumeId: (json['volumeId'] as String?) ?? '',
+      title: (json['title'] as String?) ?? 'Arc 1',
+      description: json['description'] as String?,
+      position: (json['position'] as num?)?.toInt() ?? 0,
+      collapsed: json['collapsed'] == true,
+    );
+  }
 }
 
 class ChapterModel {
@@ -98,6 +144,49 @@ class ChapterModel {
 
   String get displayTitle =>
       title.isNotEmpty ? title : 'Chapter $sequenceNumber';
+
+  Map<String, dynamic> toJson() {
+    return <String, dynamic>{
+      'id': id,
+      'novelId': novelId,
+      'arcId': arcId,
+      'title': title,
+      'position': position,
+      'sequenceNumber': sequenceNumber,
+      'status': status.name,
+      'wordCount': wordCount,
+      'summary': summary,
+      'authorNote': authorNote,
+      'createdAt': createdAt.toUtc().toIso8601String(),
+      'updatedAt': updatedAt.toUtc().toIso8601String(),
+    };
+  }
+
+  factory ChapterModel.fromJson(Map<String, dynamic> json) {
+    final now = DateTime.now().toUtc();
+    DateTime parseDate(Object? raw) {
+      if (raw is String && raw.isNotEmpty) {
+        return DateTime.tryParse(raw)?.toUtc() ?? now;
+      }
+      if (raw is int) return DateTime.fromMillisecondsSinceEpoch(raw, isUtc: true);
+      return now;
+    }
+
+    return ChapterModel(
+      id: (json['id'] as String?) ?? '',
+      novelId: (json['novelId'] as String?) ?? '',
+      arcId: (json['arcId'] as String?) ?? '',
+      title: (json['title'] as String?) ?? '',
+      position: (json['position'] as num?)?.toInt() ?? 0,
+      sequenceNumber: (json['sequenceNumber'] as num?)?.toInt() ?? 1,
+      status: ChapterStatus.fromString(json['status'] as String?),
+      wordCount: (json['wordCount'] as num?)?.toInt() ?? 0,
+      summary: json['summary'] as String?,
+      authorNote: json['authorNote'] as String?,
+      createdAt: parseDate(json['createdAt']),
+      updatedAt: parseDate(json['updatedAt']),
+    );
+  }
 }
 
 class ChapterContentModel {
@@ -120,4 +209,36 @@ class ChapterContentModel {
   });
 
   static const defaultDelta = '[{"insert":"\\n"}]';
+
+  Map<String, dynamic> toJson() {
+    return <String, dynamic>{
+      'chapterId': chapterId,
+      'deltaJson': deltaJson,
+      'plainText': plainText,
+      'wordCount': wordCount,
+      'charCount': charCount,
+      'formatVersion': formatVersion,
+      'updatedAt': updatedAt.toUtc().toIso8601String(),
+    };
+  }
+
+  factory ChapterContentModel.fromJson(Map<String, dynamic> json) {
+    final now = DateTime.now().toUtc();
+    final rawUpdated = json['updatedAt'];
+    final updatedAt = rawUpdated is String
+        ? (DateTime.tryParse(rawUpdated)?.toUtc() ?? now)
+        : rawUpdated is int
+            ? DateTime.fromMillisecondsSinceEpoch(rawUpdated, isUtc: true)
+            : now;
+
+    return ChapterContentModel(
+      chapterId: (json['chapterId'] as String?) ?? (json['id'] as String?) ?? '',
+      deltaJson: (json['deltaJson'] as String?) ?? defaultDelta,
+      plainText: (json['plainText'] as String?) ?? '',
+      wordCount: (json['wordCount'] as num?)?.toInt() ?? 0,
+      charCount: (json['charCount'] as num?)?.toInt() ?? 0,
+      formatVersion: (json['formatVersion'] as num?)?.toInt() ?? 1,
+      updatedAt: updatedAt,
+    );
+  }
 }

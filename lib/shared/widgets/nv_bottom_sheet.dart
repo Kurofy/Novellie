@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/theme.dart';
+import 'adaptive_glass_container.dart';
 
 Future<T?> showNvBottomSheet<T>({
   required BuildContext context,
@@ -8,11 +9,10 @@ Future<T?> showNvBottomSheet<T>({
   String? subtitle,
   bool isScrollControlled = true,
 }) {
-  final c = context.colors;
   return showModalBottomSheet<T>(
     context: context,
     isScrollControlled: isScrollControlled,
-    backgroundColor: c.surface,
+    backgroundColor: Colors.transparent,
     shape: const RoundedRectangleBorder(
       borderRadius:
           BorderRadius.vertical(top: Radius.circular(AppRadius.sheet)),
@@ -46,14 +46,13 @@ class NvBottomSheet extends StatelessWidget {
     return SafeArea(
       child: Align(
         alignment: Alignment.bottomCenter,
-        child: Container(
-          decoration: BoxDecoration(
-            color: c.surface,
-            borderRadius: const BorderRadius.vertical(
-              top: Radius.circular(AppRadius.sheet),
-            ),
-            boxShadow: AppShadows.resolve(context, AppShadows.floating),
+        child: AdaptiveGlassContainer(
+          borderRadius: const BorderRadius.vertical(
+            top: Radius.circular(AppRadius.sheet),
           ),
+          surfaceColor: c.surface,
+          boxShadow: AppShadows.resolve(context, AppShadows.floating),
+          enableBackdropBlur: true,
           child: ConstrainedBox(
             constraints: BoxConstraints(
               maxWidth: 640,

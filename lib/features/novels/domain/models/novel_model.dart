@@ -157,4 +157,69 @@ class NovelModel {
       deletedAt: deletedAt ?? this.deletedAt,
     );
   }
+
+  Map<String, dynamic> toJson({String? coverAssetPath}) {
+    return <String, dynamic>{
+      'id': id,
+      'title': title,
+      'subtitle': subtitle,
+      'author': author,
+      'coverPath': coverAssetPath ?? coverPath,
+      'description': description,
+      'genre': genre,
+      'status': status.name,
+      'language': language,
+      'pov': pov,
+      'tense': tense,
+      'dialogueStyle': dialogueStyle,
+      'quotationStyle': quotationStyle,
+      'chapterWordTarget': chapterWordTarget,
+      'novelWordTarget': novelWordTarget,
+      'aiContextAllowed': aiContextAllowed,
+      'totalWordCount': totalWordCount,
+      'chapterCount': chapterCount,
+      'lastOpenedAt': lastOpenedAt?.toUtc().toIso8601String(),
+      'createdAt': createdAt.toUtc().toIso8601String(),
+      'updatedAt': updatedAt.toUtc().toIso8601String(),
+    };
+  }
+
+  factory NovelModel.fromJson(Map<String, dynamic> json) {
+    final now = DateTime.now().toUtc();
+    DateTime? parseDate(Object? raw) {
+      if (raw is String && raw.isNotEmpty) return DateTime.tryParse(raw)?.toUtc();
+      if (raw is int) return DateTime.fromMillisecondsSinceEpoch(raw, isUtc: true);
+      return null;
+    }
+
+    int? parseInt(Object? raw) {
+      if (raw is int) return raw;
+      if (raw is num) return raw.toInt();
+      return null;
+    }
+
+    return NovelModel(
+      id: (json['id'] as String?)?.trim() ?? '',
+      title: (json['title'] as String?)?.trim() ?? 'Untitled Novel',
+      subtitle: json['subtitle'] as String?,
+      author: json['author'] as String?,
+      coverPath: json['coverPath'] as String?,
+      description: json['description'] as String?,
+      genre: json['genre'] as String?,
+      status: NovelStatus.fromString(json['status'] as String?),
+      language: (json['language'] as String?) ?? 'en',
+      pov: json['pov'] as String?,
+      tense: json['tense'] as String?,
+      dialogueStyle: json['dialogueStyle'] as String?,
+      quotationStyle: json['quotationStyle'] as String?,
+      chapterWordTarget: parseInt(json['chapterWordTarget']),
+      novelWordTarget: parseInt(json['novelWordTarget']),
+      aiContextAllowed: json['aiContextAllowed'] == true,
+      totalWordCount: parseInt(json['totalWordCount']) ?? 0,
+      chapterCount: parseInt(json['chapterCount']) ?? 0,
+      lastOpenedAt: parseDate(json['lastOpenedAt']),
+      createdAt: parseDate(json['createdAt']) ?? now,
+      updatedAt: parseDate(json['updatedAt']) ?? now,
+    );
+  }
 }

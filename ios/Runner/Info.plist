@@ -75,6 +75,10 @@
 	<string>Novellie requires access to photo library to select novel cover images.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Novellie requires access to camera to take novel cover photos.</string>
+	<key>UIFileSharingEnabled</key>
+	<true/>
+	<key>LSSupportsOpeningDocumentsInPlace</key>
+	<true/>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsArbitraryLoads</key>

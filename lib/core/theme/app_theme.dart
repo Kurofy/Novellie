@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'app_appearance_settings.dart';
 import 'app_colors.dart';
 import 'app_radius.dart';
 import 'app_typography.dart';
@@ -7,10 +8,20 @@ import 'app_typography.dart';
 ThemeData buildTheme(
   Brightness brightness, [
   AppThemeColor themeColor = AppThemeColor.ocean,
+  AppAppearanceSettings? appearance,
 ]) {
   final isDark = brightness == Brightness.dark;
-  final c =
-      isDark ? AppColors.darkFor(themeColor) : AppColors.lightFor(themeColor);
+  final c = appearance != null
+      ? AppColors.fromAppearance(brightness, appearance)
+      : (isDark
+          ? AppColors.darkFor(themeColor)
+          : AppColors.lightFor(themeColor));
+  final visualExt = AppVisualStyleExtension(
+    visualStyle: appearance?.visualStyle ?? VisualStyle.solid,
+    paletteStyle: appearance?.paletteStyle ?? PaletteStyle.neutral,
+    contrastLevel: appearance?.contrastLevel ?? ContrastLevel.standard,
+    seedColor: appearance?.seedColor ?? themeColor.previewColor,
+  );
   final scheme = ColorScheme(
     brightness: brightness,
     primary: c.primaryFill,
@@ -40,7 +51,7 @@ ThemeData buildTheme(
     colorScheme: scheme,
     scaffoldBackgroundColor: c.canvas,
     fontFamily: 'Signika',
-    extensions: [c],
+    extensions: [c, visualExt],
     splashFactory: InkSparkle.splashFactory,
     appBarTheme: AppBarTheme(
       backgroundColor: c.surface,

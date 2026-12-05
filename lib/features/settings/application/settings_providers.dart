@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -321,4 +324,114 @@ final appLanguageProvider =
 
 final currentLocaleProvider = Provider<Locale?>((ref) {
   return ref.watch(appLanguageProvider).locale;
+});
+
+class AppearanceSettingsNotifier extends StateNotifier<AppAppearanceSettings> {
+  static const String _key = 'app_appearance_settings';
+  final SharedPreferences? _prefs;
+  final Ref? _ref;
+
+  AppearanceSettingsNotifier([this._prefs, this._ref])
+      : super(_initialState(_prefs)) {
+    if (_prefs == null) {
+      unawaited(_loadAsync());
+    }
+  }
+
+  static AppAppearanceSettings _initialState(SharedPreferences? prefs) {
+    if (prefs == null) return const AppAppearanceSettings();
+    final raw = prefs.getString(_key);
+    if (raw != null && raw.isNotEmpty) {
+      try {
+        final decoded = jsonDecode(raw);
+        if (decoded is Map<String, dynamic>) {
+          return AppAppearanceSettings.fromJson(decoded);
+        }
+      } catch (_) {}
+    }
+
+    // Seed from legacy themeMode / themeColor preferences when upgrading.
+    final legacyMode = switch (prefs.getString('app_theme_mode')) {
+      'light' => ThemeMode.light,
+      'dark' => ThemeMode.dark,
+      _ => ThemeMode.system,
+    };
+    final legacyColor = AppThemeColor.fromId(prefs.getString('app_theme_color'));
+    return AppAppearanceSettings(
+      themeMode: legacyMode,
+      seedColor: legacyColor.previewColor,
+      presetColor: legacyColor,
+    );
+  }
+
+  Future<void> _loadAsync() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (!mounted) return;
+      state = _initialState(prefs);
+    } catch (e) {
+      debugPrint('Failed to load appearance settings: $e');
+    }
+  }
+
+  Future<void> _persist(AppAppearanceSettings next) async {
+    state = next;
+    try {
+      final prefs = _prefs ?? await SharedPreferences.getInstance();
+      await prefs.setString(_key, jsonEncode(next.toJson()));
+      await prefs.setString('app_theme_mode', next.themeMode.name);
+      if (next.presetColor != null) {
+        await prefs.setString('app_theme_color', next.presetColor!.id);
+      }
+    } catch (e) {
+      debugPrint('Failed to persist appearance settings: $e');
+    }
+  }
+
+  Future<void> setVisualStyle(VisualStyle style) =>
+      _persist(state.copyWith(visualStyle: style));
+
+  Future<void> setThemeMode(ThemeMode mode) async {
+    await _persist(state.copyWith(themeMode: mode));
+    final ref = _ref;
+    if (ref != null && ref.read(themeModeProvider) != mode) {
+      ref.read(themeModeProvider.notifier).state = mode;
+    }
+  }
+
+  Future<void> setCollapseNavOnScroll(bool collapse) =>
+      _persist(state.copyWith(collapseNavOnScroll: collapse));
+
+  Future<void> setPresetColor(AppThemeColor color) async {
+    await _persist(
+      state.copyWith(
+        presetColor: color,
+        seedColor: color.previewColor,
+      ),
+    );
+    final ref = _ref;
+    if (ref != null && ref.read(themeColorProvider) != color) {
+      ref.read(themeColorProvider.notifier).state = color;
+    }
+  }
+
+  Future<void> setCustomColor(Color color) => _persist(
+        state.copyWith(
+          seedColor: color,
+          clearPresetColor: true,
+        ),
+      );
+
+  Future<void> setPaletteStyle(PaletteStyle style) =>
+      _persist(state.copyWith(paletteStyle: style));
+
+  Future<void> setContrastLevel(ContrastLevel level) =>
+      _persist(state.copyWith(contrastLevel: level));
+}
+
+final appearanceSettingsProvider =
+    StateNotifierProvider<AppearanceSettingsNotifier, AppAppearanceSettings>(
+        (ref) {
+  final prefs = ref.watch(sharedPreferencesProvider);
+  return AppearanceSettingsNotifier(prefs, ref);
 });

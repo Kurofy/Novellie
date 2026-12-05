@@ -26,6 +26,8 @@ import '../../../ai/presentation/screens/consistency_checker_dialog.dart';
 import '../../../ai/presentation/utils/ai_markdown_to_quill.dart';
 import '../../../ai/presentation/widgets/ai_chat_panel.dart';
 import '../../../characters/presentation/screens/character_detail_screen.dart';
+import '../../../project_storage/application/project_storage_providers.dart';
+import '../../../project_storage/presentation/project_storage_flows.dart';
 import '../../../settings/application/settings_providers.dart';
 import '../../../tools/presentation/screens/writer_notes_screen.dart';
 import '../../../world/presentation/screens/world_entry_detail_screen.dart';
@@ -59,6 +61,7 @@ class _ChapterEditorScreenState extends ConsumerState<ChapterEditorScreen>
   final FocusNode _focusNode = FocusNode();
   final ScrollController _scrollController = ScrollController();
   late TextEditingController _titleController;
+  late final ProjectStorageNotifier _projectStorage;
 
   Timer? _debounceTimer;
   Timer? _maxWaitTimer;
@@ -89,6 +92,7 @@ class _ChapterEditorScreenState extends ConsumerState<ChapterEditorScreen>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _titleController = TextEditingController();
+    _projectStorage = ref.read(projectStorageProvider.notifier);
     _loadChapter();
   }
 
@@ -230,9 +234,10 @@ class _ChapterEditorScreenState extends ConsumerState<ChapterEditorScreen>
 
     if (!_isDirty) {
       _isDirty = true;
+      _projectStorage.markUnsaved(widget.novelId);
       if (mounted) {
         setState(() {
-          _saveStatus = NvSaveState.saving;
+          _saveStatus = NvSaveState.unsaved;
         });
       }
     }
@@ -425,6 +430,12 @@ class _ChapterEditorScreenState extends ConsumerState<ChapterEditorScreen>
 
     if (_controller == null || !_isDirty) return;
 
+    if (mounted) {
+      setState(() {
+        _saveStatus = NvSaveState.saving;
+      });
+    }
+
     final deltaList = _controller!.document.toDelta().toJson();
     final imagesList = _workspaceImages.map((e) => e.toJson()).toList();
     final entitiesList = _referencedEntities.map((e) => e.toJson()).toList();
@@ -482,7 +493,11 @@ class _ChapterEditorScreenState extends ConsumerState<ChapterEditorScreen>
       _wordStats = countWordsAndCharacters(_controller!.document.toPlainText());
     }
     if (_isDirty) {
-      _saveToDatabase();
+      unawaited(
+        _saveToDatabase().then((_) => _projectStorage.flushAutoSave(widget.novelId)),
+      );
+    } else {
+      unawaited(_projectStorage.flushAutoSave(widget.novelId));
     }
   }
 
@@ -1593,6 +1608,27 @@ class _ChapterEditorScreenState extends ConsumerState<ChapterEditorScreen>
       );
     }
 
+    final folderSaveStatus = ref.watch(
+      projectStorageProvider.select((s) => s.statusFor(widget.novelId)),
+    );
+    final effectiveSaveStatus = _saveStatus == NvSaveState.failed ||
+            folderSaveStatus == NovelFolderSaveStatus.error
+        ? NvSaveState.failed
+        : (_saveStatus == NvSaveState.saving ||
+                folderSaveStatus == NovelFolderSaveStatus.saving
+            ? NvSaveState.saving
+            : (_saveStatus == NvSaveState.unsaved ||
+                    folderSaveStatus == NovelFolderSaveStatus.unsaved
+                ? NvSaveState.unsaved
+                : NvSaveState.saved));
+    final effectiveSaveLabel = switch (effectiveSaveStatus) {
+      NvSaveState.saving => isIndo ? 'Menyimpan…' : 'Saving…',
+      NvSaveState.unsaved =>
+        isIndo ? 'Perubahan belum disimpan' : 'Unsaved changes',
+      NvSaveState.failed => isIndo ? 'Gagal menyimpan' : 'Save failed',
+      NvSaveState.saved => isIndo ? 'Tersimpan' : 'Saved',
+    };
+
     return Scaffold(
       key: _scaffoldKey,
       resizeToAvoidBottomInset: true,
@@ -1643,10 +1679,40 @@ class _ChapterEditorScreenState extends ConsumerState<ChapterEditorScreen>
               ),
             ),
             const SizedBox(width: AppSpacing.sm),
-            NvSaveStatus(state: _saveStatus),
+            Flexible(
+              child: NvSaveStatus(
+                state: effectiveSaveStatus,
+                customText: effectiveSaveLabel,
+              ),
+            ),
           ],
         ),
         actions: [
+          // Manual Save to Project Folder
+          IconButton(
+            icon: folderSaveStatus == NovelFolderSaveStatus.saving
+                ? SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: c.primary,
+                    ),
+                  )
+                : const Icon(Symbols.save),
+            tooltip: isIndo ? 'Simpan Proyek' : 'Save Project',
+            onPressed: folderSaveStatus == NovelFolderSaveStatus.saving
+                ? null
+                : () => unawaited(
+                      runManualSaveProjectFlow(
+                        context,
+                        ref,
+                        novelId: widget.novelId,
+                        beforeSave: _saveToDatabase,
+                      ),
+                    ),
+          ),
+
           // 1. Reading Mode Toggle
           IconButton(
             icon: Icon(
@@ -1680,6 +1746,26 @@ class _ChapterEditorScreenState extends ConsumerState<ChapterEditorScreen>
       ),
       body: CallbackShortcuts(
         bindings: <ShortcutActivator, VoidCallback>{
+          const SingleActivator(LogicalKeyboardKey.keyS, control: true): () {
+            unawaited(
+              runManualSaveProjectFlow(
+                context,
+                ref,
+                novelId: widget.novelId,
+                beforeSave: _saveToDatabase,
+              ),
+            );
+          },
+          const SingleActivator(LogicalKeyboardKey.keyS, meta: true): () {
+            unawaited(
+              runManualSaveProjectFlow(
+                context,
+                ref,
+                novelId: widget.novelId,
+                beforeSave: _saveToDatabase,
+              ),
+            );
+          },
           const SingleActivator(LogicalKeyboardKey.keyF, control: true): () {
             setState(() => _showFindReplace = true);
           },

@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/database/database_provider.dart';
+import '../../project_storage/application/project_storage_providers.dart';
 import '../data/repositories/drift_character_repository.dart';
 import '../domain/models/character_model.dart';
 import '../domain/repositories/character_repository.dart';
@@ -30,8 +31,12 @@ final characterRelationshipsStreamProvider =
 
 class CharacterActionsController {
   final CharacterRepository _repo;
+  final void Function(String novelId)? _onNovelChanged;
 
-  CharacterActionsController(this._repo);
+  CharacterActionsController(
+    this._repo, {
+    void Function(String novelId)? onNovelChanged,
+  }) : _onNovelChanged = onNovelChanged;
 
   Future<CharacterModel> createCharacter({
     required String novelId,
@@ -49,8 +54,8 @@ class CharacterActionsController {
     String? backstory,
     String? portraitPath,
     String? notes,
-  }) {
-    return _repo.createCharacter(
+  }) async {
+    final created = await _repo.createCharacter(
       novelId: novelId,
       name: name,
       nickname: nickname,
@@ -67,14 +72,21 @@ class CharacterActionsController {
       portraitPath: portraitPath,
       notes: notes,
     );
+    _onNovelChanged?.call(novelId);
+    return created;
   }
 
-  Future<void> updateCharacter(CharacterModel character) {
-    return _repo.updateCharacter(character);
+  Future<void> updateCharacter(CharacterModel character) async {
+    await _repo.updateCharacter(character);
+    _onNovelChanged?.call(character.novelId);
   }
 
-  Future<void> deleteCharacter(String characterId) {
-    return _repo.deleteCharacter(characterId);
+  Future<void> deleteCharacter(String characterId) async {
+    final existing = await _repo.getCharacter(characterId);
+    await _repo.deleteCharacter(characterId);
+    if (existing != null) {
+      _onNovelChanged?.call(existing.novelId);
+    }
   }
 
   Future<CharacterRelationshipModel> addRelationship({
@@ -84,8 +96,8 @@ class CharacterActionsController {
     required String type,
     String? customLabel,
     String? description,
-  }) {
-    return _repo.addRelationship(
+  }) async {
+    final created = await _repo.addRelationship(
       novelId: novelId,
       characterAId: characterAId,
       characterBId: characterBId,
@@ -93,6 +105,8 @@ class CharacterActionsController {
       customLabel: customLabel,
       description: description,
     );
+    _onNovelChanged?.call(novelId);
+    return created;
   }
 
   Future<void> deleteRelationship(String relationshipId) {
@@ -103,5 +117,10 @@ class CharacterActionsController {
 final characterActionsControllerProvider =
     Provider<CharacterActionsController>((ref) {
   final repo = ref.watch(characterRepositoryProvider);
-  return CharacterActionsController(repo);
+  return CharacterActionsController(
+    repo,
+    onNovelChanged: (novelId) {
+      ref.read(projectStorageProvider.notifier).scheduleAutoSave(novelId);
+    },
+  );
 });

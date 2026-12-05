@@ -13,6 +13,8 @@ import '../../../characters/presentation/screens/create_character_dialog.dart';
 import '../../../manuscript/application/manuscript_providers.dart';
 import '../../../manuscript/domain/models/manuscript_models.dart';
 import '../../../outline/presentation/screens/create_event_dialog.dart';
+import '../../../project_storage/application/project_storage_providers.dart';
+import '../../../project_storage/presentation/project_storage_flows.dart';
 import '../../../world/presentation/screens/create_world_entry_dialog.dart';
 import '../../../world/presentation/screens/world_encyclopedia_screen.dart';
 import '../../application/novel_providers.dart';
@@ -35,11 +37,13 @@ class NovelWorkspaceScreen extends ConsumerStatefulWidget {
 class _NovelWorkspaceScreenState extends ConsumerState<NovelWorkspaceScreen>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
+  late final ProjectStorageNotifier _projectStorage;
 
   @override
   void initState() {
     super.initState();
     _tabController = TabController(length: 4, vsync: this);
+    _projectStorage = ref.read(projectStorageProvider.notifier);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && widget.novelId.isNotEmpty) {
@@ -68,6 +72,9 @@ class _NovelWorkspaceScreenState extends ConsumerState<NovelWorkspaceScreen>
 
   @override
   void dispose() {
+    if (widget.novelId.isNotEmpty) {
+      unawaited(_projectStorage.flushAutoSave(widget.novelId));
+    }
     _tabController.dispose();
     super.dispose();
   }
@@ -231,11 +238,35 @@ class _NovelWorkspaceScreenState extends ConsumerState<NovelWorkspaceScreen>
       );
     }
 
+    final folderSaveStatus =
+        ref.watch(projectStorageProvider.select((s) => s.statusFor(novel.id)));
+    final isIndo = l10n?.localeName == 'id';
+    final folderStatusWidget = switch (folderSaveStatus) {
+      NovelFolderSaveStatus.saving => NvSaveStatus(
+          state: NvSaveState.saving,
+          customText: isIndo ? 'Menyimpan ke folder…' : 'Saving to folder…',
+        ),
+      NovelFolderSaveStatus.unsaved => NvSaveStatus(
+          state: NvSaveState.unsaved,
+          customText: isIndo ? 'Perubahan belum disimpan' : 'Unsaved changes',
+        ),
+      NovelFolderSaveStatus.saved => NvSaveStatus(
+          state: NvSaveState.saved,
+          customText: isIndo ? 'Tersimpan di folder' : 'Saved to folder',
+        ),
+      NovelFolderSaveStatus.error => NvSaveStatus(
+          state: NvSaveState.failed,
+          customText: isIndo ? 'Gagal menyimpan folder' : 'Folder save failed',
+        ),
+      NovelFolderSaveStatus.idle => null,
+    };
+
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
           icon: const Icon(Symbols.arrow_back),
           onPressed: () {
+            unawaited(_projectStorage.flushAutoSave(novel.id));
             if (context.canPop()) {
               context.pop();
             } else {
@@ -256,15 +287,40 @@ class _NovelWorkspaceScreenState extends ConsumerState<NovelWorkspaceScreen>
               const SizedBox(width: AppSpacing.sm),
             ],
             Expanded(
-              child: Text(
-                novel.title,
-                style: AppTypography.screenTitle,
-                overflow: TextOverflow.ellipsis,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    novel.title,
+                    style: AppTypography.screenTitle,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  if (folderStatusWidget != null) folderStatusWidget,
+                ],
               ),
             ),
           ],
         ),
         actions: [
+          IconButton(
+            icon: folderSaveStatus == NovelFolderSaveStatus.saving
+                ? SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: c.primary,
+                    ),
+                  )
+                : const Icon(Symbols.save, size: 20),
+            tooltip: isIndo ? 'Simpan ke Folder' : 'Save to Folder',
+            onPressed: folderSaveStatus == NovelFolderSaveStatus.saving
+                ? null
+                : () => unawaited(
+                      runManualSaveProjectFlow(context, ref, novelId: novel.id),
+                    ),
+          ),
           IconButton(
             icon: const Icon(Symbols.auto_awesome_motion, size: 20),
             tooltip: l10n?.aiIndexScanner ?? 'AI Index Scanner',
@@ -273,7 +329,11 @@ class _NovelWorkspaceScreenState extends ConsumerState<NovelWorkspaceScreen>
           PopupMenuButton<String>(
             icon: Icon(Symbols.more_vert, size: 20, color: c.textSecondary),
             onSelected: (val) {
-              if (val == 'ai_index') {
+              if (val == 'save_folder') {
+                unawaited(
+                  runManualSaveProjectFlow(context, ref, novelId: novel.id),
+                );
+              } else if (val == 'ai_index') {
                 AiIndexScreen.show(context, novelId: novel.id);
               } else if (val == 'edit') {
                 EditNovelDialog.show(context, novel);
@@ -282,6 +342,16 @@ class _NovelWorkspaceScreenState extends ConsumerState<NovelWorkspaceScreen>
               }
             },
             itemBuilder: (ctx) => [
+              PopupMenuItem(
+                value: 'save_folder',
+                child: Row(
+                  children: [
+                    Icon(Symbols.save, size: 18, color: c.primary),
+                    const SizedBox(width: AppSpacing.sm),
+                    Text(isIndo ? 'Simpan ke Folder' : 'Save to Folder'),
+                  ],
+                ),
+              ),
               PopupMenuItem(
                 value: 'ai_index',
                 child: Row(

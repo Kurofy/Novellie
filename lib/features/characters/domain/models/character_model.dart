@@ -177,6 +177,43 @@ class CharacterRelationshipModel {
       updatedAt: updatedAt ?? this.updatedAt,
     );
   }
+
+  Map<String, dynamic> toJson() {
+    return <String, dynamic>{
+      'id': id,
+      'novelId': novelId,
+      'characterAId': characterAId,
+      'characterBId': characterBId,
+      'type': type,
+      'customLabel': customLabel,
+      'description': description,
+      'createdAt': createdAt.toUtc().toIso8601String(),
+      'updatedAt': updatedAt.toUtc().toIso8601String(),
+    };
+  }
+
+  factory CharacterRelationshipModel.fromJson(Map<String, dynamic> json) {
+    final now = DateTime.now().toUtc();
+    DateTime parseDate(Object? raw) {
+      if (raw is String && raw.isNotEmpty) {
+        return DateTime.tryParse(raw)?.toUtc() ?? now;
+      }
+      if (raw is int) return DateTime.fromMillisecondsSinceEpoch(raw, isUtc: true);
+      return now;
+    }
+
+    return CharacterRelationshipModel(
+      id: (json['id'] as String?) ?? '',
+      novelId: (json['novelId'] as String?) ?? '',
+      characterAId: (json['characterAId'] as String?) ?? '',
+      characterBId: (json['characterBId'] as String?) ?? '',
+      type: (json['type'] as String?) ?? 'related',
+      customLabel: json['customLabel'] as String?,
+      description: json['description'] as String?,
+      createdAt: parseDate(json['createdAt']),
+      updatedAt: parseDate(json['updatedAt']),
+    );
+  }
 }
 
 class CharacterModel {
@@ -298,6 +335,79 @@ class CharacterModel {
       notes: notes ?? this.notes,
       createdAt: createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  Map<String, dynamic> toJson({String? portraitAssetPath}) {
+    return <String, dynamic>{
+      'id': id,
+      'novelId': novelId,
+      'name': name,
+      'nickname': nickname,
+      'ageText': ageText,
+      'gender': gender,
+      'race': race,
+      'pronouns': pronouns,
+      'role': role.name,
+      'moralAlignment': moralAlignment,
+      'status': status,
+      'appearance': appearance,
+      'personality': personality,
+      'motivation': motivation,
+      'goal': goal,
+      'fear': fear,
+      'secret': secret,
+      'flaw': flaw,
+      'strengths': strengths,
+      'weaknesses': weaknesses,
+      'backstory': backstory,
+      'arcType': arcType,
+      'arcSummary': arcSummary,
+      'portraitPath': portraitAssetPath ?? portraitPath,
+      'notes': notes,
+      'createdAt': createdAt.toUtc().toIso8601String(),
+      'updatedAt': updatedAt.toUtc().toIso8601String(),
+    };
+  }
+
+  factory CharacterModel.fromJson(Map<String, dynamic> json) {
+    final now = DateTime.now().toUtc();
+    DateTime parseDate(Object? raw) {
+      if (raw is String && raw.isNotEmpty) {
+        return DateTime.tryParse(raw)?.toUtc() ?? now;
+      }
+      if (raw is int) return DateTime.fromMillisecondsSinceEpoch(raw, isUtc: true);
+      return now;
+    }
+
+    return CharacterModel(
+      id: (json['id'] as String?) ?? '',
+      novelId: (json['novelId'] as String?) ?? '',
+      name: (json['name'] as String?) ?? 'Character',
+      nickname: json['nickname'] as String?,
+      ageText: json['ageText'] as String?,
+      gender: json['gender'] as String?,
+      race: json['race'] as String?,
+      pronouns: json['pronouns'] as String?,
+      role: CharacterRole.fromString(json['role'] as String?),
+      moralAlignment: (json['moralAlignment'] as String?) ?? 'unspecified',
+      status: (json['status'] as String?) ?? 'alive',
+      appearance: json['appearance'] as String?,
+      personality: json['personality'] as String?,
+      motivation: json['motivation'] as String?,
+      goal: json['goal'] as String?,
+      fear: json['fear'] as String?,
+      secret: json['secret'] as String?,
+      flaw: json['flaw'] as String?,
+      strengths: json['strengths'] as String?,
+      weaknesses: json['weaknesses'] as String?,
+      backstory: json['backstory'] as String?,
+      arcType: json['arcType'] as String?,
+      arcSummary: json['arcSummary'] as String?,
+      portraitPath: json['portraitPath'] as String?,
+      notes: json['notes'] as String?,
+      createdAt: parseDate(json['createdAt']),
+      updatedAt: parseDate(json['updatedAt']),
     );
   }
 }

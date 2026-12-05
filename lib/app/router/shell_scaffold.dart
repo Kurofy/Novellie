@@ -5,10 +5,11 @@ import 'package:material_symbols_icons/symbols.dart';
 
 import '../../features/onboarding/application/onboarding_providers.dart';
 import '../../features/onboarding/presentation/widgets/onboarding_toast_guide.dart';
+import '../../features/settings/application/settings_providers.dart';
 import '../../l10n/app_localizations.dart';
 import '../../shared/widgets/widgets.dart';
 
-class ShellScaffold extends ConsumerWidget {
+class ShellScaffold extends ConsumerStatefulWidget {
   const ShellScaffold({
     super.key,
     required this.navigationShell,
@@ -17,12 +18,64 @@ class ShellScaffold extends ConsumerWidget {
   final StatefulNavigationShell navigationShell;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ShellScaffold> createState() => _ShellScaffoldState();
+}
+
+class _ShellScaffoldState extends ConsumerState<ShellScaffold> {
+  bool _isNavCollapsed = false;
+  double _scrollDeltaAccumulator = 0.0;
+
+  bool _handleScrollNotification(
+    ScrollNotification notification,
+    bool collapseEnabled,
+  ) {
+    if (!collapseEnabled) {
+      if (_isNavCollapsed) {
+        setState(() => _isNavCollapsed = false);
+      }
+      return false;
+    }
+
+    if (notification.metrics.axis != Axis.vertical) return false;
+
+    if (notification is ScrollUpdateNotification) {
+      final delta = notification.scrollDelta ?? 0.0;
+      if (notification.metrics.pixels <= 0) {
+        if (_isNavCollapsed) {
+          setState(() => _isNavCollapsed = false);
+        }
+        _scrollDeltaAccumulator = 0.0;
+        return false;
+      }
+
+      if ((delta > 0 && _scrollDeltaAccumulator < 0) ||
+          (delta < 0 && _scrollDeltaAccumulator > 0)) {
+        _scrollDeltaAccumulator = 0.0;
+      }
+      _scrollDeltaAccumulator += delta;
+
+      if (_scrollDeltaAccumulator > 18 && !_isNavCollapsed) {
+        setState(() => _isNavCollapsed = true);
+        _scrollDeltaAccumulator = 0.0;
+      } else if (_scrollDeltaAccumulator < -14 && _isNavCollapsed) {
+        setState(() => _isNavCollapsed = false);
+        _scrollDeltaAccumulator = 0.0;
+      }
+    }
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final onboardingState = ref.watch(onboardingProvider);
     final isTourActive = onboardingState.isActive;
+    final collapseEnabled = ref.watch(
+      appearanceSettingsProvider.select((s) => s.collapseNavOnScroll),
+    );
+    final effectiveCollapsed = collapseEnabled && _isNavCollapsed;
 
-    final navItems = [
+    final navItems = <NvBottomNavItem>[
       NvBottomNavItem(
         label: l10n.navHome,
         icon: Symbols.cottage,
@@ -50,23 +103,35 @@ class ShellScaffold extends ConsumerWidget {
     ];
 
     return Scaffold(
-      body: Stack(
-        children: [
-          navigationShell,
-          if (isTourActive)
-            Positioned.fill(
-              child: OnboardingToastGuide(navigationShell: navigationShell),
-            ),
-        ],
+      extendBody: true,
+      body: NotificationListener<ScrollNotification>(
+        onNotification: (notification) =>
+            _handleScrollNotification(notification, collapseEnabled),
+        child: Stack(
+          children: [
+            widget.navigationShell,
+            if (isTourActive)
+              Positioned.fill(
+                child: OnboardingToastGuide(
+                  navigationShell: widget.navigationShell,
+                ),
+              ),
+          ],
+        ),
       ),
       bottomNavigationBar: isTourActive
           ? null
           : NvBottomNav(
-              currentIndex: navigationShell.currentIndex,
+              currentIndex: widget.navigationShell.currentIndex,
+              isCollapsed: effectiveCollapsed,
+              onExpand: () => setState(() => _isNavCollapsed = false),
               onTap: (index) {
-                navigationShell.goBranch(
+                if (_isNavCollapsed) {
+                  setState(() => _isNavCollapsed = false);
+                }
+                widget.navigationShell.goBranch(
                   index,
-                  initialLocation: index == navigationShell.currentIndex,
+                  initialLocation: index == widget.navigationShell.currentIndex,
                 );
               },
               items: navItems,

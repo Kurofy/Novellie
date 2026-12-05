@@ -5,6 +5,7 @@ import '../../core/theme/theme.dart';
 enum NvSaveState {
   saved,
   saving,
+  unsaved,
   failed,
 }
 
@@ -38,6 +39,11 @@ class NvSaveStatus extends StatelessWidget {
         icon = Symbols.sync;
         text = customText ?? 'Saving…';
         color = c.textSecondary;
+        break;
+      case NvSaveState.unsaved:
+        icon = Symbols.edit_note;
+        text = customText ?? 'Unsaved changes';
+        color = c.warning;
         break;
       case NvSaveState.failed:
         icon = Symbols.error;

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/theme.dart';
+import 'adaptive_glass_container.dart';
 
 class NvCard extends StatelessWidget {
   const NvCard({
@@ -40,6 +41,7 @@ class NvCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
 
+    final style = context.visualStyle;
     final radius = isInset ? AppRadius.inset : AppRadius.card;
     final bg = isInset
         ? (insetSecondary ? c.surfaceSecondary : c.surfaceSoft)
@@ -48,31 +50,44 @@ class NvCard extends StatelessWidget {
         ? const <BoxShadow>[]
         : AppShadows.resolve(context, AppShadows.card);
 
+    final inner = Material(
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(radius),
+      child: onTap != null
+          ? InkWell(
+              onTap: onTap,
+              borderRadius: BorderRadius.circular(radius),
+              splashColor: c.surfaceHigh.withAlpha(50),
+              highlightColor: c.surfaceSoft,
+              child: Padding(
+                padding: padding,
+                child: child,
+              ),
+            )
+          : Padding(
+              padding: padding,
+              child: child,
+            ),
+    );
+
+    if (!isInset && style != VisualStyle.solid) {
+      // Avoid per-card BackdropFilter inside scrollable lists to keep scrolling smooth.
+      return AdaptiveGlassContainer(
+        borderRadius: BorderRadius.circular(radius),
+        surfaceColor: bg,
+        boxShadow: shadows,
+        enableBackdropBlur: false,
+        child: inner,
+      );
+    }
+
     return Container(
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(radius),
         boxShadow: shadows,
       ),
-      child: Material(
-        color: Colors.transparent,
-        borderRadius: BorderRadius.circular(radius),
-        child: onTap != null
-            ? InkWell(
-                onTap: onTap,
-                borderRadius: BorderRadius.circular(radius),
-                splashColor: c.surfaceHigh.withAlpha(50),
-                highlightColor: c.surfaceSoft,
-                child: Padding(
-                  padding: padding,
-                  child: child,
-                ),
-              )
-            : Padding(
-                padding: padding,
-                child: child,
-              ),
-      ),
+      child: inner,
     );
   }
 }

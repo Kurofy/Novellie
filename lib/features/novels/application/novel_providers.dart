@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/database/database_provider.dart';
+import '../../project_storage/application/project_storage_providers.dart';
 import '../data/repositories/drift_novel_repository.dart';
 import '../domain/models/novel_model.dart';
 import '../domain/repositories/novel_repository.dart';
@@ -64,12 +65,14 @@ class NovelActionsController {
       coverPath: coverPath,
     );
     _ref.read(activeNovelIdProvider.notifier).state = novel.id;
+    _ref.read(projectStorageProvider.notifier).scheduleAutoSave(novel.id);
     return novel;
   }
 
   Future<void> updateNovel(NovelModel novel) async {
     final repo = _ref.read(novelRepositoryProvider);
     await repo.updateNovel(novel);
+    _ref.read(projectStorageProvider.notifier).scheduleAutoSave(novel.id);
   }
 
   Future<void> deleteNovel(String id) async {
