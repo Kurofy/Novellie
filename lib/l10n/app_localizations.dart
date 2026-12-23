@@ -749,7 +749,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsEditorFontSize.
   ///
   /// In en, this message translates to:
-  /// **'Font Size'**
+  /// **'Editor Font Size'**
   String get settingsEditorFontSize;
 
   /// No description provided for @settingsEditorTypeface.
@@ -983,7 +983,7 @@ abstract class AppLocalizations {
   /// No description provided for @backupAndRestore.
   ///
   /// In en, this message translates to:
-  /// **'Backup and restore'**
+  /// **'Backup & Restore'**
   String get backupAndRestore;
 
   /// No description provided for @backupAndRestoreDesc.
@@ -1319,7 +1319,7 @@ abstract class AppLocalizations {
   /// No description provided for @writersNotes.
   ///
   /// In en, this message translates to:
-  /// **'Writer’s Notes'**
+  /// **'Writer Notes'**
   String get writersNotes;
 
   /// No description provided for @manuscript.

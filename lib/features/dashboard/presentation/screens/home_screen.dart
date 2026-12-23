@@ -76,19 +76,23 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ],
       ),
       body: SingleChildScrollView(
-        padding: EdgeInsets.symmetric(
-          horizontal: AppSpacing.screenMargin(context),
-          vertical: AppSpacing.xl,
+        padding: EdgeInsets.fromLTRB(
+          AppSpacing.screenMargin(context),
+          AppSpacing.xl,
+          AppSpacing.screenMargin(context),
+          NvBottomNav.scrollBottomPadding(context, base: AppSpacing.xl),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Global Search Bar directly above the statistics cards
+            // Global Search Bar directly above active project
             Container(
               decoration: BoxDecoration(
-                color: c.surfaceSecondary,
+                color: c.surface,
                 borderRadius: BorderRadius.circular(AppRadius.input),
-                border: Border.all(color: c.outlineVariant),
+                border: Border.all(
+                  color: c.outlineVariant.withValues(alpha: 0.7),
+                ),
               ),
               child: TextField(
                 controller: _searchController,

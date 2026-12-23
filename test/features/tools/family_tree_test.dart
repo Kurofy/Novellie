@@ -278,16 +278,17 @@ void main() {
 
       await tester.pumpAndSettle();
 
-      // Initially no member is selected: FAB "Add Member" is visible
+      // Initially no member is selected: only the FAB "Add Member" is visible
       expect(find.byType(FloatingActionButton), findsOneWidget);
-      expect(find.text('Add Member'), findsNWidgets(2)); // FAB + toolbar button
+      expect(find.text('Add Member'), findsOneWidget);
 
       // Select the member
       container.read(selectedFamilyTreeNodeIdProvider.notifier).state = 'mem-1';
       await tester.pumpAndSettle();
 
-      // FloatingActionButton must be HIDDEN so it doesn't cover the dock
+      // FloatingActionButton must be HIDDEN so it doesn't cover the dock; toolbar button takes over
       expect(find.byType(FloatingActionButton), findsNothing);
+      expect(find.text('Add Member'), findsOneWidget);
 
       // Quick action navigation dock is fully displayed and unobstructed
       expect(find.text('+ Child'), findsOneWidget);

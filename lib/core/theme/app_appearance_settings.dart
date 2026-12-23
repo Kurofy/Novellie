@@ -39,7 +39,7 @@ enum VisualStyle {
     for (final style in VisualStyle.values) {
       if (style.name == value) return style;
     }
-    return VisualStyle.solid;
+    return VisualStyle.liquidGlass;
   }
 }
 
@@ -143,10 +143,10 @@ class AppAppearanceSettings {
   final ContrastLevel contrastLevel;
 
   const AppAppearanceSettings({
-    this.visualStyle = VisualStyle.solid,
-    this.themeMode = ThemeMode.system,
+    this.visualStyle = VisualStyle.liquidGlass,
+    this.themeMode = ThemeMode.dark,
     this.collapseNavOnScroll = false,
-    this.seedColor = const Color(0xFF2B5F8E),
+    this.seedColor = const Color(0xFF2563EB),
     this.presetColor = AppThemeColor.ocean,
     this.paletteStyle = PaletteStyle.neutral,
     this.contrastLevel = ContrastLevel.standard,
@@ -206,8 +206,8 @@ class AppAppearanceSettings {
     final rawMode = json['themeMode'] as String?;
     final mode = switch (rawMode) {
       'light' => ThemeMode.light,
-      'dark' => ThemeMode.dark,
-      _ => ThemeMode.system,
+      'system' => ThemeMode.system,
+      _ => ThemeMode.dark,
     };
 
     final rawPreset = json['presetColor'] as String?;
@@ -262,10 +262,10 @@ class AppVisualStyleExtension extends ThemeExtension<AppVisualStyleExtension> {
   final Color seedColor;
 
   const AppVisualStyleExtension({
-    this.visualStyle = VisualStyle.solid,
+    this.visualStyle = VisualStyle.liquidGlass,
     this.paletteStyle = PaletteStyle.neutral,
     this.contrastLevel = ContrastLevel.standard,
-    this.seedColor = const Color(0xFF2B5F8E),
+    this.seedColor = const Color(0xFF2563EB),
   });
 
   @override

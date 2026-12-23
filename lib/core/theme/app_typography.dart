@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 abstract final class AppTypography {
-  static const _family = 'Signika';
+  static const _family = 'Inter';
 
   static TextStyle _s(double size, double lineHeight, FontWeight w) =>
       TextStyle(

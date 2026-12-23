@@ -54,9 +54,11 @@ class MoreMenuScreen extends ConsumerWidget {
         ],
       ),
       body: ListView(
-        padding: EdgeInsets.symmetric(
-          horizontal: AppSpacing.screenMargin(context),
-          vertical: AppSpacing.xl,
+        padding: EdgeInsets.fromLTRB(
+          AppSpacing.screenMargin(context),
+          AppSpacing.xl,
+          AppSpacing.screenMargin(context),
+          NvBottomNav.scrollBottomPadding(context, base: AppSpacing.xl),
         ),
         children: [
           Text(

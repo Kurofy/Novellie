@@ -325,17 +325,19 @@ class _MindMapScreenState extends ConsumerState<MindMapScreen> {
               ),
             ),
           ),
-          const SizedBox(width: 8),
-          // "+ Add Node" Button in toolbar (accessible even when a node is selected)
-          FilledButton.icon(
-            style: FilledButton.styleFrom(
-              visualDensity: VisualDensity.compact,
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          if (ref.watch(selectedMindMapNodeIdProvider) != null) ...[
+            const SizedBox(width: 8),
+            // Shown only when the FAB is hidden during node selection.
+            FilledButton.icon(
+              style: FilledButton.styleFrom(
+                visualDensity: VisualDensity.compact,
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              ),
+              icon: const Icon(Symbols.add, size: 16),
+              label: Text(isIndo ? 'Tambah Simpul' : 'Add Node'),
+              onPressed: () => _showAddNodeModal(novelId),
             ),
-            icon: const Icon(Symbols.add, size: 16),
-            label: Text(isIndo ? 'Tambah Simpul' : 'Add Node'),
-            onPressed: () => _showAddNodeModal(novelId),
-          ),
+          ],
         ],
       ),
     );

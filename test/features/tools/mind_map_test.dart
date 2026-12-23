@@ -230,16 +230,17 @@ void main() {
 
       await tester.pumpAndSettle();
 
-      // Initially no node is selected: FAB "Add Node" is visible
+      // Initially no node is selected: only the FAB "Add Node" is visible
       expect(find.byType(FloatingActionButton), findsOneWidget);
-      expect(find.text('Add Node'), findsNWidgets(2)); // FAB + filter toolbar button
+      expect(find.text('Add Node'), findsOneWidget);
 
       // Select the node
       container.read(selectedMindMapNodeIdProvider.notifier).state = 'node-1';
       await tester.pumpAndSettle();
 
-      // FloatingActionButton must be HIDDEN so it doesn't cover the dock
+      // FloatingActionButton must be HIDDEN so it doesn't cover the dock; toolbar button takes over
       expect(find.byType(FloatingActionButton), findsNothing);
+      expect(find.text('Add Node'), findsOneWidget);
 
       // Quick action navigation dock is fully displayed and unobstructed
       expect(find.text('+ Next Beat'), findsOneWidget);

@@ -479,7 +479,11 @@ class _TimelineTabView extends ConsumerWidget {
               AppSpacing.screenMargin(context),
               AppSpacing.screenMargin(context),
               AppSpacing.screenMargin(context),
-              AppSpacing.screenMargin(context) + 88.0,
+              NvBottomNav.scrollBottomPadding(
+                context,
+                base: AppSpacing.screenMargin(context),
+                extra: 76.0,
+              ),
             ),
             itemCount: events.length,
             itemBuilder: (context, index) {
@@ -693,7 +697,11 @@ class _SceneCardsTabView extends ConsumerWidget {
               AppSpacing.screenMargin(context),
               AppSpacing.screenMargin(context),
               AppSpacing.screenMargin(context),
-              AppSpacing.screenMargin(context) + 88.0,
+              NvBottomNav.scrollBottomPadding(
+                context,
+                base: AppSpacing.screenMargin(context),
+                extra: 76.0,
+              ),
             ),
             itemCount: scenes.length,
             separatorBuilder: (context, index) =>

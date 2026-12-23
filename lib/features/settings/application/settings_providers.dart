@@ -19,7 +19,7 @@ class ThemeModeNotifier extends StateNotifier<ThemeMode> {
   }
 
   static ThemeMode _initialMode(SharedPreferences? prefs) {
-    if (prefs == null) return ThemeMode.system;
+    if (prefs == null) return ThemeMode.dark;
     final saved = prefs.getString(_key);
     return _parseMode(saved);
   }
@@ -28,11 +28,11 @@ class ThemeModeNotifier extends StateNotifier<ThemeMode> {
     switch (name) {
       case 'light':
         return ThemeMode.light;
-      case 'dark':
-        return ThemeMode.dark;
       case 'system':
-      default:
         return ThemeMode.system;
+      case 'dark':
+      default:
+        return ThemeMode.dark;
     }
   }
 

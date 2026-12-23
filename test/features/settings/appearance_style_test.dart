@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:novellie/core/theme/theme.dart';
 import 'package:novellie/features/settings/application/settings_providers.dart';
@@ -77,7 +78,7 @@ void main() {
   });
 
   group('AdaptiveGlassContainer & Floating Pill NvBottomNav', () {
-    testWidgets('AdaptiveGlassContainer omits BackdropFilter in Solid mode and uses it in Blur/Liquid Glass',
+    testWidgets('AdaptiveGlassContainer omits GlassContainer in Solid mode and uses it in Blur/Liquid Glass',
         (tester) async {
       Widget buildBox(VisualStyle style) {
         return MaterialApp(
@@ -95,13 +96,16 @@ void main() {
       }
 
       await tester.pumpWidget(buildBox(VisualStyle.solid));
-      expect(find.byType(BackdropFilter), findsNothing);
+      await tester.pumpAndSettle();
+      expect(find.byType(GlassContainer), findsNothing);
 
       await tester.pumpWidget(buildBox(VisualStyle.blur));
-      expect(find.byType(BackdropFilter), findsOneWidget);
+      await tester.pumpAndSettle();
+      expect(find.byType(GlassContainer), findsOneWidget);
 
       await tester.pumpWidget(buildBox(VisualStyle.liquidGlass));
-      expect(find.byType(BackdropFilter), findsOneWidget);
+      await tester.pumpAndSettle();
+      expect(find.byType(GlassContainer), findsOneWidget);
     });
 
     testWidgets('NvBottomNav collapses into circle and expands on tap',
@@ -134,7 +138,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byIcon(Symbols.menu_book));
+      await tester.tap(find.byIcon(Symbols.menu_book).first);
       await tester.pumpAndSettle();
       expect(tappedIndex, 1);
 

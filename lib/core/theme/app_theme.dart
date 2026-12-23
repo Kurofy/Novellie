@@ -17,7 +17,7 @@ ThemeData buildTheme(
           ? AppColors.darkFor(themeColor)
           : AppColors.lightFor(themeColor));
   final visualExt = AppVisualStyleExtension(
-    visualStyle: appearance?.visualStyle ?? VisualStyle.solid,
+    visualStyle: appearance?.visualStyle ?? VisualStyle.liquidGlass,
     paletteStyle: appearance?.paletteStyle ?? PaletteStyle.neutral,
     contrastLevel: appearance?.contrastLevel ?? ContrastLevel.standard,
     seedColor: appearance?.seedColor ?? themeColor.previewColor,
@@ -50,7 +50,7 @@ ThemeData buildTheme(
     brightness: brightness,
     colorScheme: scheme,
     scaffoldBackgroundColor: c.canvas,
-    fontFamily: 'Signika',
+    fontFamily: 'Inter',
     extensions: [c, visualExt],
     splashFactory: InkSparkle.splashFactory,
     appBarTheme: AppBarTheme(

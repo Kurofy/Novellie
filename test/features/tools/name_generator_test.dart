@@ -144,14 +144,14 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Names Generator'), findsOneWidget);
-      expect(find.text('Mode 1: Basic'), findsOneWidget);
-      expect(find.text('Mode 2: Advanced (AI)'), findsOneWidget);
+      expect(find.text('Basic'), findsOneWidget);
+      expect(find.text('Advanced (AI)'), findsOneWidget);
 
-      // Verify Mode 1 elements (mode card removed)
+      // Verify Basic mode elements
       expect(find.text('Origin / Theme Category'), findsOneWidget);
 
-      // Tap Mode 2
-      await tester.tap(find.text('Mode 2: Advanced (AI)'));
+      // Tap Advanced (AI)
+      await tester.tap(find.text('Advanced (AI)'));
       await tester.pumpAndSettle();
 
       // Verify Mode 2 elements (mode card removed)

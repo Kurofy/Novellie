@@ -80,13 +80,13 @@ class _WriterNotesScreenState extends ConsumerState<WriterNotesScreen>
             value: selectedNovelId,
             isDense: true,
             dropdownColor: c.surface,
-            icon: const Icon(
+            icon: Icon(
               Symbols.arrow_drop_down,
-              color: Color(0xFFD97706),
+              color: c.primary,
               size: 18,
             ),
             style: AppTypography.bodySm.copyWith(
-              color: const Color(0xFFD97706),
+              color: c.primary,
               fontWeight: FontWeight.w600,
             ),
             items: [
@@ -111,7 +111,7 @@ class _WriterNotesScreenState extends ConsumerState<WriterNotesScreen>
           IconButton(
             icon: Icon(
               _isSearching ? Symbols.close : Symbols.search,
-              color: _isSearching ? const Color(0xFFD97706) : null,
+              color: _isSearching ? c.primary : null,
             ),
             tooltip: _isSearching
                 ? (isIndo ? 'Tutup Pencarian' : 'Close Search')
@@ -153,9 +153,9 @@ class _WriterNotesScreenState extends ConsumerState<WriterNotesScreen>
             color: c.surface,
             child: TabBar(
               controller: _tabController,
-              labelColor: const Color(0xFFD97706),
+              labelColor: c.primary,
               unselectedLabelColor: c.textSecondary,
-              indicatorColor: const Color(0xFFD97706),
+              indicatorColor: c.primary,
               onTap: (index) {
                 ref.read(notesActiveTabProvider.notifier).state = index;
               },
@@ -224,8 +224,8 @@ class _WriterNotesScreenState extends ConsumerState<WriterNotesScreen>
           ? null
           : FloatingActionButton(
               heroTag: 'writer_notes_add_fab',
-              backgroundColor: const Color(0xFFD97706),
-              foregroundColor: Colors.white,
+              backgroundColor: c.primaryFill,
+              foregroundColor: c.onPrimary,
               tooltip: isIndo ? 'Catatan Baru' : 'New Note',
               onPressed: () {
                 NoteEditorDialog.show(
@@ -363,18 +363,16 @@ class _WriterNotesScreenState extends ConsumerState<WriterNotesScreen>
               padding: const EdgeInsets.fromLTRB(18, 12, 18, 6),
               child: Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Symbols.push_pin,
                     size: 15,
-                    color: Color(0xFFD97706),
+                    color: c.primary,
                   ),
                   const SizedBox(width: 6),
                   Text(
-                    isIndo ? 'DISEMATKAN' : 'PINNED',
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 0.8,
+                    isIndo ? 'Disematkan' : 'Pinned',
+                    style: AppTypography.labelMd.copyWith(
+                      fontWeight: FontWeight.w600,
                       color: c.textSecondary,
                     ),
                   ),
@@ -392,11 +390,9 @@ class _WriterNotesScreenState extends ConsumerState<WriterNotesScreen>
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(18, 16, 18, 6),
                 child: Text(
-                  isIndo ? 'LAINNYA' : 'OTHERS',
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 0.8,
+                  isIndo ? 'Lainnya' : 'Others',
+                  style: AppTypography.labelMd.copyWith(
+                    fontWeight: FontWeight.w600,
                     color: c.textSecondary,
                   ),
                 ),
@@ -405,7 +401,9 @@ class _WriterNotesScreenState extends ConsumerState<WriterNotesScreen>
           _buildNotesSliver(otherNotes, viewMode),
         ],
 
-        const SliverToBoxAdapter(child: SizedBox(height: 80)),
+        SliverToBoxAdapter(
+          child: SizedBox(height: MediaQuery.paddingOf(context).bottom + 84),
+        ),
       ],
     );
   }
@@ -442,10 +440,10 @@ class _WriterNotesScreenState extends ConsumerState<WriterNotesScreen>
           ),
           child: Row(
             children: [
-              const Icon(
+              Icon(
                 Symbols.edit_note,
                 size: 20,
-                color: Color(0xFFD97706),
+                color: c.primary,
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -573,10 +571,10 @@ class _WriterNotesScreenState extends ConsumerState<WriterNotesScreen>
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: const Color(0xFFD97706).withValues(alpha: 0.12),
+                color: c.primarySoft,
                 shape: BoxShape.circle,
               ),
-              child: Icon(icon, size: 44, color: const Color(0xFFD97706)),
+              child: Icon(icon, size: 44, color: c.primary),
             ),
             const SizedBox(height: 16),
             Text(
@@ -596,8 +594,8 @@ class _WriterNotesScreenState extends ConsumerState<WriterNotesScreen>
               const SizedBox(height: 18),
               FilledButton.icon(
                 style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xFFD97706),
-                  foregroundColor: Colors.white,
+                  backgroundColor: c.primaryFill,
+                  foregroundColor: c.onPrimary,
                 ),
                 icon: const Icon(Symbols.add),
                 label: Text(isChecklistOnly

@@ -134,10 +134,10 @@ class _FamilyTreeScreenState extends ConsumerState<FamilyTreeScreen> {
                 margin: const EdgeInsets.only(top: 2),
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFD97706).withValues(alpha: 0.12),
+                  color: c.primarySoft,
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(
-                    color: const Color(0xFFD97706).withValues(alpha: 0.3),
+                    color: c.outlineVariant.withValues(alpha: 0.6),
                     width: 1,
                   ),
                 ),
@@ -146,17 +146,20 @@ class _FamilyTreeScreenState extends ConsumerState<FamilyTreeScreen> {
                     value: currentNovelId,
                     isDense: true,
                     dropdownColor: c.surface,
-                    icon: const Icon(Symbols.arrow_drop_down,
-                        color: Color(0xFFD97706), size: 18,),
+                    icon: Icon(
+                      Symbols.arrow_drop_down,
+                      color: c.primary,
+                      size: 18,
+                    ),
                     style: AppTypography.labelMd.copyWith(
-                      color: const Color(0xFFD97706),
+                      color: c.primary,
                       fontWeight: FontWeight.w600,
                     ),
                     items: novels.map((n) {
                       return DropdownMenuItem<String>(
                         value: n.id,
                         child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 140),
+                          constraints: const BoxConstraints(maxWidth: 160),
                           child: Text(
                             n.title,
                             overflow: TextOverflow.ellipsis,
@@ -187,7 +190,7 @@ class _FamilyTreeScreenState extends ConsumerState<FamilyTreeScreen> {
               IconButton(
                 icon: Icon(
                   _isSearching ? Symbols.close : Symbols.search,
-                  color: _isSearching ? const Color(0xFFD97706) : null,
+                  color: _isSearching ? c.primary : null,
                 ),
                 tooltip: _isSearching
                     ? (isIndo ? 'Tutup Pencarian' : 'Close Search')
@@ -261,8 +264,11 @@ class _FamilyTreeScreenState extends ConsumerState<FamilyTreeScreen> {
                     value: 'add_tree',
                     child: Row(
                       children: [
-                        const Icon(Symbols.add_circle,
-                            size: 18, color: Color(0xFFD97706),),
+                        Icon(
+                          Symbols.add_circle,
+                          size: 18,
+                          color: c.primary,
+                        ),
                         const SizedBox(width: 8),
                         Text(isIndo ? 'Tambah Pohon Silsilah…' : 'Add Family Tree…'),
                       ],
@@ -375,8 +381,8 @@ class _FamilyTreeScreenState extends ConsumerState<FamilyTreeScreen> {
               ? null
               : FloatingActionButton.extended(
                   heroTag: 'family_tree_add_member_fab',
-                  backgroundColor: const Color(0xFFD97706),
-                  foregroundColor: Colors.white,
+                  backgroundColor: c.primaryFill,
+                  foregroundColor: c.onPrimary,
                   icon: const Icon(Symbols.person_add),
                   label: Text(isIndo ? 'Tambah Anggota' : 'Add Member'),
                   onPressed: () =>
@@ -394,6 +400,7 @@ class _FamilyTreeScreenState extends ConsumerState<FamilyTreeScreen> {
     AppColors c,
     bool isIndo,
   ) {
+    final hasSelectedNode = ref.watch(selectedFamilyTreeNodeIdProvider) != null;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: BoxDecoration(
@@ -406,8 +413,11 @@ class _FamilyTreeScreenState extends ConsumerState<FamilyTreeScreen> {
         scrollDirection: Axis.horizontal,
         child: Row(
           children: [
-            const Icon(Symbols.family_restroom,
-                size: 20, color: Color(0xFFD97706),),
+            Icon(
+              Symbols.family_restroom,
+              size: 20,
+              color: c.primary,
+            ),
             const SizedBox(width: 8),
 
             // Active Tree Dropdown / Selector
@@ -475,10 +485,10 @@ class _FamilyTreeScreenState extends ConsumerState<FamilyTreeScreen> {
               const SizedBox(width: 8),
               SegmentedButton<FamilyTreeViewMode>(
                 showSelectedIcon: true,
-                selectedIcon: const Icon(
+                selectedIcon: Icon(
                   Symbols.check,
                   size: 15,
-                  color: Color(0xFFD97706),
+                  color: c.primary,
                 ),
                 segments: [
                   ButtonSegment(
@@ -506,21 +516,20 @@ class _FamilyTreeScreenState extends ConsumerState<FamilyTreeScreen> {
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                   ),
-                  selectedForegroundColor: const Color(0xFFD97706),
-                  selectedBackgroundColor:
-                      const Color(0xFFD97706).withValues(alpha: 0.15),
+                  selectedForegroundColor: c.primary,
+                  selectedBackgroundColor: c.primarySoft,
                 ),
               ),
               const SizedBox(width: 12),
             ],
 
-            // "+ Add Member" Button (accessible from toolbar, avoids canvas obscuring)
-            if (activeTree != null) ...[
+            // Shown only when the FAB is hidden during member selection.
+            if (activeTree != null && hasSelectedNode) ...[
               FilledButton.icon(
                 style: FilledButton.styleFrom(
                   visualDensity: VisualDensity.compact,
-                  backgroundColor: const Color(0xFFD97706),
-                  foregroundColor: Colors.white,
+                  backgroundColor: c.primaryFill,
+                  foregroundColor: c.onPrimary,
                   padding:
                       const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 ),
@@ -594,13 +603,13 @@ class _FamilyTreeScreenState extends ConsumerState<FamilyTreeScreen> {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: const Color(0xFFD97706).withValues(alpha: 0.12),
+                color: c.primarySoft,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Symbols.family_restroom,
                 size: 48,
-                color: Color(0xFFD97706),
+                color: c.primary,
               ),
             ),
             const SizedBox(height: 16),
@@ -623,8 +632,8 @@ class _FamilyTreeScreenState extends ConsumerState<FamilyTreeScreen> {
             const SizedBox(height: 20),
             FilledButton.icon(
               style: FilledButton.styleFrom(
-                backgroundColor: const Color(0xFFD97706),
-                foregroundColor: Colors.white,
+                backgroundColor: c.primaryFill,
+                foregroundColor: c.onPrimary,
               ),
               icon: const Icon(Symbols.add),
               label: Text(isIndo ? 'Tambah Pohon Silsilah' : 'Add Family Tree'),
@@ -651,13 +660,13 @@ class _FamilyTreeScreenState extends ConsumerState<FamilyTreeScreen> {
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: const Color(0xFFD97706).withValues(alpha: 0.12),
+                color: c.primarySoft,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Symbols.account_tree,
                 size: 40,
-                color: Color(0xFFD97706),
+                color: c.primary,
               ),
             ),
             const SizedBox(height: 12),
@@ -728,8 +737,8 @@ class _FamilyTreeScreenState extends ConsumerState<FamilyTreeScreen> {
                       const SizedBox(height: 14),
                       FilledButton.icon(
                         style: FilledButton.styleFrom(
-                          backgroundColor: const Color(0xFFD97706),
-                          foregroundColor: Colors.white,
+                          backgroundColor: c.primaryFill,
+                          foregroundColor: c.onPrimary,
                         ),
                         icon: const Icon(Symbols.person_add),
                         label: Text(isIndo ? 'Tambah Anggota Manual' : 'Add Member Manually'),
@@ -752,21 +761,22 @@ class _FamilyTreeScreenState extends ConsumerState<FamilyTreeScreen> {
     required String subtitle,
     required VoidCallback onTap,
   }) {
+    final c = context.colors;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(AppRadius.card),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         decoration: BoxDecoration(
-          color: const Color(0xFFD97706).withValues(alpha: 0.06),
+          color: c.primarySoft.withValues(alpha: 0.65),
           borderRadius: BorderRadius.circular(AppRadius.card),
           border: Border.all(
-            color: const Color(0xFFD97706).withValues(alpha: 0.2),
+            color: c.outlineVariant.withValues(alpha: 0.55),
           ),
         ),
         child: Row(
           children: [
-            Icon(icon, size: 20, color: const Color(0xFFD97706)),
+            Icon(icon, size: 20, color: c.primary),
             const SizedBox(width: 12),
             Expanded(
               child: Column(

@@ -322,9 +322,9 @@ void main() {
       // Check "Take a note..." Google Keep quick bar
       expect(find.text('Take a note...'), findsOneWidget);
 
-      // Check PINNED header and OTHERS header
-      expect(find.text('PINNED'), findsOneWidget);
-      expect(find.text('OTHERS'), findsOneWidget);
+      // Check Pinned header and Others header
+      expect(find.text('Pinned'), findsOneWidget);
+      expect(find.text('Others'), findsOneWidget);
 
       // Check card titles
       expect(find.text('Pinned Keep Note'), findsOneWidget);

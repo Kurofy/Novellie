@@ -169,12 +169,12 @@ class _NameGeneratorScreenState extends ConsumerState<NameGeneratorScreen> {
               segments: [
                 NvSegment(
                   value: NameGeneratorMode.basic,
-                  label: isIndo ? 'Mode 1: Dasar' : 'Mode 1: Basic',
+                  label: isIndo ? 'Dasar' : 'Basic',
                   icon: Symbols.menu_book,
                 ),
                 NvSegment(
                   value: NameGeneratorMode.advanced,
-                  label: isIndo ? 'Mode 2: Lanjutan (AI)' : 'Mode 2: Advanced (AI)',
+                  label: isIndo ? 'Lanjutan (AI)' : 'Advanced (AI)',
                   icon: Symbols.auto_awesome,
                 ),
               ],

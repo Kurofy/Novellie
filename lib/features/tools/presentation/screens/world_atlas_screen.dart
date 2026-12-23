@@ -443,17 +443,10 @@ class _WorldAtlasScreenState extends ConsumerState<WorldAtlasScreen> {
                 Container(
                   padding: const EdgeInsets.all(AppSpacing.xl),
                   decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        const Color(0xFF0284C7).withValues(alpha: 0.15),
-                        const Color(0xFF38BDF8).withValues(alpha: 0.05),
-                      ],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
+                    color: c.primarySoft,
                     borderRadius: BorderRadius.circular(AppRadius.card),
                     border: Border.all(
-                      color: const Color(0xFF0284C7).withValues(alpha: 0.3),
+                      color: c.outlineVariant.withValues(alpha: 0.6),
                     ),
                   ),
                   child: Column(
@@ -461,13 +454,13 @@ class _WorldAtlasScreenState extends ConsumerState<WorldAtlasScreen> {
                       Container(
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF0284C7).withValues(alpha: 0.2),
+                          color: c.surface,
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Symbols.map,
                           size: 42,
-                          color: Color(0xFF0284C7),
+                          color: c.primary,
                         ),
                       ),
                       const SizedBox(height: 16),
@@ -1033,14 +1026,14 @@ class _WorldAtlasScreenState extends ConsumerState<WorldAtlasScreen> {
           // 3. Floating Zoom & Control Pad (Bottom-Right)
           Positioned(
             right: 16,
-            bottom: 24,
+            bottom: 24 + MediaQuery.paddingOf(context).bottom,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 // Quick Add Pin Button (center drop)
                 FloatingActionButton.small(
                   heroTag: 'add_pin_center',
-                  backgroundColor: _isDropMarkerMode ? Colors.amber : c.primary,
+                  backgroundColor: _isDropMarkerMode ? c.warning : c.primaryFill,
                   foregroundColor:
                       _isDropMarkerMode ? Colors.black : c.onPrimary,
                   tooltip: _isDropMarkerMode

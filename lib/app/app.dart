@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import '../core/theme/theme.dart';
 import '../features/settings/application/settings_providers.dart';
 import '../l10n/app_localizations.dart';
@@ -23,16 +24,20 @@ class NovellieApp extends ConsumerWidget {
           : themeColor.previewColor,
     );
 
-    return MaterialApp.router(
-      title: 'Novellie',
-      debugShowCheckedModeBanner: false,
-      routerConfig: appRouter,
-      theme: buildTheme(Brightness.light, themeColor, effectiveAppearance),
-      darkTheme: buildTheme(Brightness.dark, themeColor, effectiveAppearance),
-      themeMode: effectiveAppearance.themeMode,
-      locale: currentLocale,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
+    return LiquidGlassWidgets.wrap(
+      brightnessResolver: Theme.maybeBrightnessOf,
+      theme: const GlassThemeData.ios27(),
+      child: MaterialApp.router(
+        title: 'Novellie',
+        debugShowCheckedModeBanner: false,
+        routerConfig: appRouter,
+        theme: buildTheme(Brightness.light, themeColor, effectiveAppearance),
+        darkTheme: buildTheme(Brightness.dark, themeColor, effectiveAppearance),
+        themeMode: effectiveAppearance.themeMode,
+        locale: currentLocale,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+      ),
     );
   }
 }

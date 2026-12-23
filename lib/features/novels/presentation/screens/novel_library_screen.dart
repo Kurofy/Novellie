@@ -195,7 +195,11 @@ class _NovelLibraryScreenState extends ConsumerState<NovelLibraryScreen> {
               AppSpacing.screenMargin(context),
               AppSpacing.screenMargin(context),
               AppSpacing.screenMargin(context),
-              AppSpacing.screenMargin(context) + 88.0,
+              NvBottomNav.scrollBottomPadding(
+                context,
+                base: AppSpacing.screenMargin(context),
+                extra: 76.0,
+              ),
             ),
             itemCount: filteredNovels.length,
             separatorBuilder: (context, index) =>
